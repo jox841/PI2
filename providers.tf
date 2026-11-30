@@ -17,6 +17,6 @@ terraform {
 provider "docker" {
   # Conexión por defecto con el socket local de Docker en la máquina.
   # Si Docker no responde, descomenta la línea que corresponda a tu sistema:
-   host = "unix:///var/run/docker.sock"        # Linux / macOS
+  # host = "unix:///var/run/docker.sock"        # Linux / macOS
   # host = "npipe:////.//pipe//docker_engine"   # Windows
 }

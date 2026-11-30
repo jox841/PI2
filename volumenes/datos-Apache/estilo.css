@@ -1,0 +1,99 @@
+:root {
+  --fondo: #ecebf1; --tinta: #1f1b33; --suave: #58546b;
+  --cortina: #a3262f; --laton: #c9a24b; --linea: #cfcddb; --blanco: #fbfbfd;
+  font-size: 17px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); line-height: 1.6;
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif; }
+a { color: var(--cortina); }
+:focus-visible { outline: 3px solid var(--laton); outline-offset: 3px; }
+.ancho { max-width: 920px; margin: 0 auto; padding: 0 1.25rem; }
+
+header { background: var(--tinta); color: var(--blanco); border-bottom: 4px solid var(--laton); }
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: .9rem; flex-wrap: wrap; }
+.marca { color: var(--blanco); text-decoration: none; font-size: 1.4rem; font-weight: 700; }
+nav a { color: var(--blanco); text-decoration: none; margin-left: 1.1rem; }
+nav a:hover { text-decoration: underline; }
+.boton, nav a.boton { display: inline-block; font: inherit; background: var(--cortina); color: var(--blanco);
+  border: 0; border-radius: .3rem; padding: .5rem 1.1rem; cursor: pointer; text-decoration: none; }
+.boton:hover { background: #7f1d24; }
+
+.portada { padding: 3rem 0 1.5rem; }
+.portada h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1.08; margin: 0 0 .8rem; max-width: 16ch; }
+.portada p { color: var(--suave); max-width: 52ch; margin: 0; }
+
+.filtros { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.5rem 0 1rem; }
+.filtros a { text-decoration: none; color: var(--tinta); border: 1px solid var(--tinta); border-radius: 2rem; padding: .25rem .9rem; }
+.filtros a[aria-current] { background: var(--tinta); color: var(--blanco); }
+
+.producto { display: flex; justify-content: space-between; gap: 2rem; padding: 1.3rem 0; border-top: 1px solid var(--linea); }
+.producto:last-of-type { border-bottom: 1px solid var(--linea); }
+.producto h2 { font-size: 1.2rem; margin: 0; }
+.producto p { margin: .15rem 0 .4rem; color: var(--suave); max-width: 52ch; }
+.categoria { font-size: .9rem; color: var(--cortina); }
+.derecha { text-align: right; white-space: nowrap; }
+.precio { font-size: 1.35rem; font-weight: 700; }
+.stock.hay { color: #2f6b3f; } .stock.no { color: var(--cortina); }
+
+.formulario { max-width: 420px; margin: 3rem auto; }
+.formulario h1 { margin-top: 0; }
+label { display: block; margin-bottom: 1rem; }
+input { display: block; width: 100%; font: inherit; padding: .55rem .7rem; margin-top: .25rem;
+  border: 1px solid var(--suave); border-radius: .3rem; background: var(--blanco); color: var(--tinta); }
+.error { background: #f6dcdd; border-left: 4px solid var(--cortina); padding: .6rem .9rem; margin: 0 0 1rem; }
+dt { color: var(--suave); } dd { margin: 0 0 .8rem; font-size: 1.1rem; }
+
+footer { margin-top: 3rem; padding: 1.5rem 0; background: var(--tinta); color: var(--blanco); font-size: .95rem; }
+@media (max-width: 560px) { .producto { flex-direction: column; gap: .5rem; } .derecha { text-align: left; } nav a { margin: 0 1rem 0 0; } }
+
+/* ---- Tienda completa ---- */
+.barra .buscador { display: flex; gap: .4rem; flex: 1 1 260px; max-width: 380px; }
+.buscador input { margin: 0; }
+.barra2 { background: #2d2848; }
+.barra2 .ancho { display: flex; gap: 1.4rem; flex-wrap: wrap; padding-block: .45rem; }
+.barra2 a { color: var(--blanco); text-decoration: none; font-size: .95rem; }
+.barra2 a:hover { text-decoration: underline; }
+
+.aviso { margin: 1rem 0 0; padding: .6rem .9rem; border-left: 4px solid #2f6b3f; background: #dcecdf; }
+.aviso.error { border-color: var(--cortina); background: #f6dcdd; }
+
+h1 small, h2 small { font-weight: 400; color: var(--suave); font-size: .6em; }
+.titulo-seccion { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
+.titulo-seccion h2, .titulo-seccion h1 { margin: 0; }
+.orden label { margin: 0; } .orden select { font: inherit; padding: .3rem; margin-left: .4rem; }
+
+.categorias { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+.categorias a { display: block; padding: 1.2rem; background: var(--blanco); border: 1px solid var(--linea);
+  border-left: 5px solid var(--laton); border-radius: .3rem; text-decoration: none; color: var(--tinta); }
+.categorias a:hover { border-left-color: var(--cortina); }
+.categorias span { display: block; color: var(--suave); font-size: .9rem; }
+
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1.2rem; margin: 1rem 0 2rem; }
+.tarjeta { background: var(--blanco); border: 1px solid var(--linea); border-radius: .3rem; padding: 1rem; display: flex; flex-direction: column; }
+.tarjeta h3 { margin: 0 0 .3rem; font-size: 1.1rem; line-height: 1.25; }
+.tarjeta .desc { color: var(--suave); font-size: .92rem; margin: 0 0 .8rem; flex: 1; }
+.tarjeta .categoria { margin: 0; font-size: .85rem; }
+.etiquetas { min-height: 1.6rem; display: flex; gap: .4rem; }
+.etq { font-size: .8rem; padding: .05rem .5rem; border-radius: 1rem; color: var(--blanco); }
+.etq.oferta { background: var(--cortina); } .etq.nuevo { background: #2f6b3f; }
+.precios { margin-bottom: .7rem; } .precios s { color: var(--suave); } .precios strong { font-size: 1.25rem; }
+.agotado { color: var(--cortina); margin: 0; }
+
+.tabla-ancha { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .7rem .5rem; border-bottom: 1px solid var(--linea); }
+.en-linea { display: flex; gap: .4rem; align-items: center; }
+.en-linea input { width: 4.5rem; margin: 0; }
+.resumen { margin: 1.5rem 0; text-align: right; } .total { font-size: 1.4rem; }
+.boton.claro { background: transparent; color: var(--tinta); border: 1px solid var(--tinta); }
+.boton.claro:hover { background: #dddbe7; }
+.boton.peligro { background: #6b1219; }
+
+.pedido { border: 1px solid var(--linea); background: var(--blanco); border-radius: .3rem; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+.pedido h2 { margin: 0 0 .5rem; font-size: 1.2rem; } .pedido ul { margin: 0 0 .6rem; padding-left: 1.2rem; }
+
+.ajustes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin: 1.5rem 0; }
+.ajustes section { background: var(--blanco); border: 1px solid var(--linea); border-radius: .3rem; padding: 1rem 1.2rem; }
+.ajustes h2 { margin-top: 0; font-size: 1.2rem; }
+@media (max-width: 560px) { .resumen { text-align: left; } }
