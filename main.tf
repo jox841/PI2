@@ -16,7 +16,7 @@ resource "docker_network" "red_monitoreo" {
   name = "red-monitoreo"
 }
 
-# 2. MARIADB
+# 2. MARIADB (guarda usuarios y productos de la tienda)
 resource "docker_container" "mariadb" {
   name  = "contenedor-mariadb"
   image = "mariadb:11"
@@ -34,57 +34,31 @@ resource "docker_container" "mariadb" {
     container_path = "/var/lib/mysql"
   }
 }
-# EXPORTER DE MARIADB (traduce el estado de la BD a métricas de Prometheus)
-resource "docker_container" "mysqld_exporter" {
-  name  = "contenedor-mysqld-exporter"
-  image = "prom/mysqld-exporter:v0.16.0"
 
-  command = ["--config.my-cnf=/etc/mysqld_exporter.cnf"]
+# 3. APACHE + PHP (la tienda). Imagen propia construida desde apache/Dockerfile
+resource "docker_image" "apache_php" {
+  name = "tienda-apache:1.0"
 
-  # Credenciales para conectar a MariaDB
-  upload {
-    file    = "/etc/mysqld_exporter.cnf"
-    content = <<-EOT
-      [client]
-      user=root
-      password=${var.db_root_password}
-      host=contenedor-mariadb
-      port=3306
-    EOT
+  build {
+    context = "${path.cwd}/apache"
+    tag     = ["tienda-apache:1.0"]
   }
 
-  # Necesita ver a MariaDB (red-backend) y ser visto por Prometheus (red-monitoreo)
-  networks_advanced {
-    name = docker_network.red_backend.name
+  triggers = {
+    dockerfile = filesha1("${path.cwd}/apache/Dockerfile")
   }
-  networks_advanced {
-    name = docker_network.red_monitoreo.name
-  }
-
-  depends_on = [docker_container.mariadb]
 }
 
-# 3. APACHE (web en carpeta local + mod_status para el exporter)
 resource "docker_container" "apache" {
   name  = "contenedor-apache"
-  image = "httpd:2.4"
+  image = docker_image.apache_php.image_id
 
-  # Activa /server-status y arranca Apache
-  command = [
-    "sh", "-c",
-    "echo 'Include conf/status.conf' >> /usr/local/apache2/conf/httpd.conf && exec httpd-foreground"
+  env = [
+    "DB_HOST=contenedor-mariadb",
+    "DB_NAME=${var.db_name}",
+    "DB_USER=root",
+    "DB_PASS=${var.db_root_password}"
   ]
-
-  upload {
-    file    = "/usr/local/apache2/conf/status.conf"
-    content = <<-EOT
-      ExtendedStatus On
-      <Location "/server-status">
-        SetHandler server-status
-        Require all granted
-      </Location>
-    EOT
-  }
 
   ports {
     internal = 80
@@ -98,14 +72,16 @@ resource "docker_container" "apache" {
     name = docker_network.red_monitoreo.name
   }
 
-  # Tus archivos web (debe existir volumenes/datos-Apache/index.html)
+  # Código de la tienda (carpeta local)
   volumes {
     host_path      = "${path.cwd}/volumenes/datos-Apache"
-    container_path = "/usr/local/apache2/htdocs/"
+    container_path = "/var/www/html"
   }
+
+  depends_on = [docker_container.mariadb]
 }
 
-# 4. EXPORTER DE APACHE (traduce /server-status a métricas de Prometheus)
+# 4. EXPORTER DE APACHE
 resource "docker_container" "apache_exporter" {
   name  = "contenedor-apache-exporter"
   image = "lusotycoon/apache-exporter:latest"
@@ -119,7 +95,35 @@ resource "docker_container" "apache_exporter" {
   depends_on = [docker_container.apache]
 }
 
-# 5. PROMETHEUS
+# 5. EXPORTER DE MARIADB
+resource "docker_container" "mysqld_exporter" {
+  name  = "contenedor-mysqld-exporter"
+  image = "prom/mysqld-exporter:v0.16.0"
+
+  command = ["--config.my-cnf=/etc/mysqld_exporter.cnf"]
+
+  upload {
+    file    = "/etc/mysqld_exporter.cnf"
+    content = <<-EOT
+      [client]
+      user=root
+      password=${var.db_root_password}
+      host=contenedor-mariadb
+      port=3306
+    EOT
+  }
+
+  networks_advanced {
+    name = docker_network.red_backend.name
+  }
+  networks_advanced {
+    name = docker_network.red_monitoreo.name
+  }
+
+  depends_on = [docker_container.mariadb]
+}
+
+# 6. PROMETHEUS
 resource "docker_container" "prometheus" {
   name  = "contenedor-prometheus"
   image = "prom/prometheus:v2.55.1"
@@ -139,7 +143,7 @@ resource "docker_container" "prometheus" {
   }
 }
 
-# 6. GRAFANA (con el datasource de Prometheus ya configurado)
+# 7. GRAFANA (con el datasource de Prometheus ya configurado)
 resource "docker_container" "grafana" {
   name  = "contenedor-grafana"
   image = "grafana/grafana:11.3.0"
